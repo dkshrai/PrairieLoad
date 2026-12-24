@@ -1,43 +1,284 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PrairieLoad • Electricity explorer</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ontario electricity demand | PrairieLoad</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f5f2;color:#132f35;font:15px system-ui;font-variant-numeric:tabular-nums}main,header div{max-width:1120px;margin:auto;padding:0 22px}header{background:#102f37;color:white}header div,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header div{height:68px}header b{font-size:21px;letter-spacing:-1px}header i{color:#a8e79f;font-style:normal}header span{font-size:13px;color:#c9dfda}h1{letter-spacing:-1.3px;font-size:31px;margin:0}h2{font-size:17px;margin:0}p{margin:5px 0;color:#52686e;line-height:1.55}section,article{border:1px solid #dce4df;background:white;border-radius:15px;padding:20px}main>.row{margin:28px 0 20px}.cards,.lower{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}article:last-child{background:#17464c;color:white}article:last-child small{color:#cbebdf}strong{display:block;font-size:clamp(20px,2.4vw,28px);letter-spacing:-1px;margin:9px 0 4px}small{font-size:13px;color:#566f71}button,select,input{background:white;color:#143a40;border:1px solid #bccdc9;border-radius:8px;padding:9px;font:inherit;cursor:pointer}button{background:#175f59;color:white;border:none;padding:10px 16px}input{width:84px;padding:5px}svg{display:block;width:100%;overflow:visible}#chart{margin:15px 0 5px;position:relative}#tip{position:absolute;pointer-events:none;background:#102f37;color:white;border-radius:7px;padding:9px;font-size:13px;top:0}#note{color:#9f4a20}.lower{grid-template-columns:1fr 1fr;margin-top:16px}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 0;border-bottom:1px solid #e8eeeb;text-align:right}td:first-child,th:first-child{text-align:left}.bar{height:9px;border-radius:5px;margin:7px 0 16px;background:#edf1ee}.bar div{height:100%;border-radius:5px}footer{padding:0 0 32px;font-size:13px}details{margin-top:14px}summary{cursor:pointer;font-weight:600}
-@media(max-width:720px){.cards{grid-template-columns:1fr 1fr}.lower{grid-template-columns:1fr}article,section{padding:13px}strong{font-size:clamp(15px,4vw,22px)}header span{font-size:11px}main{padding:0 12px}header div{gap:5px}h1{font-size:27px}}
+*{box-sizing:border-box}
+:root{--ink:#14223b;--muted:#5d6c83;--border:#dfe5ee;--blue:#205fed;--purple:#8555df;--orange:#e66b24}
+body{margin:0;background:#f5f7fb;color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{width:min(1376px,92%);margin:auto}
+header{background:white;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:3}
+header .wrap,.row,.brand,nav,button,.label,.key,.controls,.legend,.period{display:flex;align-items:center;gap:10px}
+header .wrap{height:68px;gap:52px}
+.brand{font-size:21px;font-weight:730;letter-spacing:-.8px}
+.logo{background:linear-gradient(145deg,#398afa,#164ee7);border-radius:10px;width:35px;height:35px;display:grid;place-items:center}
+svg{display:block}
+.icon{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+a{text-decoration:none;color:inherit}
+nav{height:100%;gap:30px}
+nav a{height:100%;display:grid;align-items:center;border-bottom:3px solid transparent;padding-top:3px;color:var(--muted);font-weight:550}
+nav a.active{color:var(--blue);border-color:currentColor}
+button,select{font:inherit;color:inherit;cursor:pointer;background:white;border:1px solid var(--border);border-radius:8px;padding:0 15px;height:40px;font-weight:530}
+button:hover,select:hover{background:#f3f7ff;border-color:#bed0ef}
+#about{margin-left:auto;border:none;color:var(--muted);padding:0 4px}
+.row{justify-content:space-between}
+.intro{margin:30px 0 23px}
+h1,h2,p{margin:0}
+h1{font-size:30px;letter-spacing:-1px;line-height:1.25}
+h2{font-size:18px;letter-spacing:-.45px;font-weight:650}
+p,small,footer,.key,.legend{color:var(--muted)}
+p{margin-top:5px}
+.intro p{display:flex;align-items:center;gap:6px}
+.period{position:relative}
+.period svg{position:absolute;pointer-events:none;left:13px}
+.period svg:last-child{left:auto;right:12px}
+select{appearance:none;padding:0 36px 0 39px;min-width:161px}
+#export{background:var(--blue);color:white;border-color:transparent;box-shadow:0 2px 3px #174df01a}
+#export:hover{background:#174ecc}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(4,minmax(0,1fr))}
+article,section{background:white;border:1px solid var(--border);border-radius:14px;padding:22px 24px;box-shadow:0 2px 4px #21365904;min-width:0}
+article{position:relative;padding:18px 20px}
+.label{font-weight:550;color:#475770;font-size:14px}
+.tile{width:32px;height:32px;background:color-mix(in srgb,var(--accent) 10%,white);color:var(--accent);border-radius:9px;display:grid;place-items:center}
+.tile svg{width:19px;height:19px}
+.value{font-size:29px;font-weight:670;letter-spacing:-.9px;margin:10px 0 2px;line-height:1.2}
+.value span{font-size:15px;color:var(--muted);font-weight:500;letter-spacing:0}
+small,.legend,.key,footer{font-size:12.5px}
+.spark{position:absolute;right:6%;bottom:18px;width:32%;height:40px}
+section,.lower{margin-top:18px;scroll-margin-top:82px}
+.lower{display:grid;grid-template-columns:2fr 1fr;gap:18px}
+.lower section{margin:0}
+.legend{gap:4px}
+.legend i{width:17px;height:13px;border-radius:3px}
+.legend span{margin:0 4px}
+.scroll{overflow:auto}
+#calendar{min-width:850px;margin-top:20px}
+#months,#heat{display:grid;grid-template-columns:40px repeat(53,1fr);gap:3px;font-size:12px;color:var(--muted)}
+#months{height:24px}
+#heat{grid-template-rows:repeat(7,clamp(15px,1.32vw,20px));align-items:center}
+#heat button{border:none;border-radius:3px;height:100%;padding:0;background:var(--cell)}
+#heat button:is(:hover,:focus-visible){outline:2px solid #10234a;outline-offset:1px;z-index:1}
+.dim{opacity:.13}
+#tip{position:fixed;z-index:5;pointer-events:none;background:#13223c;color:white;padding:11px 15px;border-radius:9px;font-size:13px;line-height:1.7;box-shadow:0 5px 18px #15234433}
+.key{gap:15px;flex-wrap:wrap}
+.key span{display:flex;align-items:center;gap:6px}
+.key i{width:18px;border-top:3px solid var(--blue)}
+.key span:nth-child(2) i{border-top:3px dashed var(--purple)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--orange)}
+#plot{margin-top:15px;touch-action:pan-y}
+#plot svg{width:100%;height:245px;font-size:11px;fill:var(--muted)}
+#comparison p,section p{font-size:13px}
+.metric{margin-top:21px;font-size:13px}
+.track{height:10px;background:#eff2f8;border-radius:5px;margin-top:9px}
+.track div{height:100%;border-radius:inherit}
+.result{background:#eaf8f4;color:#09765b;padding:11px 13px;border-radius:8px;font-size:13px;margin-top:22px}
+#next{border-top:1px solid var(--border);padding-top:15px;margin-top:19px;font-size:13px}
+table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;margin-top:18px;font-size:13px}
+td,th{padding:12px;border-bottom:1px solid #ebeff5}
+th{font-weight:550;background:#f6f8fc;color:var(--muted)}
+td:first-child,th:first-child{text-align:left}
+td button{border:0;color:var(--blue);height:auto;padding:0}
+tbody tr:hover{background:#f8faff}
+footer{padding:22px 0 36px}
+dialog{border:0;border-radius:16px;width:min(435px,94vw);padding:25px;color:inherit;box-shadow:0 20px 70px #15234430}
+dialog::backdrop{background:#111d3555}
+dialog button{width:32px;height:32px;justify-content:center;padding:0}
+dialog p{margin-top:14px;line-height:1.6}
+dialog .metric{border-bottom:1px solid var(--border);padding-bottom:10px;margin-top:14px}
+@media(max-width:1120px){.spark{width:24%;height:30px;bottom:39px}.grid,.lower{gap:12px}article{padding:16px}.lower .row:first-child{flex-wrap:wrap}section{padding:19px}.value{font-size:25px}}
+@media(max-width:940px){.grid{grid-template-columns:1fr 1fr}.lower{grid-template-columns:1fr}.spark{width:30%}header .wrap{gap:24px}nav{gap:16px}.intro{flex-wrap:wrap}h1{font-size:26px}}
+@media(max-width:720px){header .wrap{height:auto;flex-wrap:wrap;gap:0;padding-top:11px}nav{order:3;width:100%;height:44px;justify-content:space-between;font-size:13px}.intro{margin:20px 0 16px;gap:16px}.controls{width:100%;justify-content:space-between;font-size:13px}.legend{margin:4px 0}#map .row,footer.row{flex-wrap:wrap}.spark{display:none}article{padding:12px}.label{font-size:12px;gap:6px}.tile{width:23px;height:23px;flex-shrink:0}.tile svg{width:15px;height:15px}.value{font-size:23px}.value span{font-size:12px}small{font-size:11px}section{padding:16px;scroll-margin-top:106px}.grid{gap:9px}.key{gap:10px;font-size:11px}select{min-width:0}#export{padding:0 10px}.intro p{font-size:13px}}
 </style>
-<header><div><b><i>∿</i> PrairieLoad</b><span>Ontario, Canada &nbsp; / &nbsp; IESO hourly data</span></div></header>
-<main><div class="row"><div><h1>Ontario electricity demand</h1><p>2024 backtest · Daily energy and one-day-ahead predictions</p></div><div class="row"><select id="period" aria-label="Time period"><option value="">Full year</option></select><button id="export">Download CSV ↓</button></div></div>
-<div class="cards" id="cards"></div>
-<section><div class="row"><h2>Daily energy · GWh</h2><small><b style="color:#08776d">━ Actual</b>　<b style="color:#6656b8">┅ Forecast</b>　<b id="note">● Large error</b></small></div>
-<div id="chart"></div><div class="row"><small id="peak"></small><label>Source: <a href="https://reports-public.ieso.ca/public/Demand/">IESO hourly reports</a></label></div></section>
-<div class="lower"><section><h2>Forecast accuracy</h2><p>Mean absolute error in GWh per day. Lower is better.</p><div id="bars"></div><div id="next"></div></section>
-<section><h2 id="flags"></h2><div id="list"></div></section></div>
-<footer>Independent historical study of Ontario grid demand. No utility affiliation. A large error means the forecast missed by more than CUTOFF_VALUE GWh.
-<details><summary>How the calculations work</summary><p>Hourly Ontario Demand (MW) is integrated over one-hour intervals and summed into daily GWh. The peak label follows the source’s 1–24 hour-ending convention. A ridge regression trained on 2022–23 uses prior demand and calendar patterns. At each step the model uses actual readings through the previous day. The baseline repeats the same day last week. The flag threshold is three training residual standard deviations. A flag alone does not establish a grid fault.</p></details></footer></main>
+</head>
+<body>
+<header><div class="wrap">
+<a href="#overview" class="brand"><span class="logo"><svg width="25" height="25" viewBox="0 0 24 24"><path fill="white" d="M14 1 3 14h8l-1 9L21 9h-8z"/></svg></span>PrairieLoad</a>
+<nav><a href="#overview" class="active">Overview</a><a href="#forecast">Forecast analysis</a><a href="#anomalies">Anomalies</a></nav>
+<button id="about" data-icon="info">Methodology</button>
+</div></header>
+<main class="wrap" id="overview" style="scroll-margin-top:110px">
+<div class="row intro">
+<div><h1>Electricity demand</h1><p data-icon="pin">Ontario, Canada &nbsp;·&nbsp; <span id="range"></span></p></div>
+<div class="controls"><label class="period" data-icon="calendar"><select id="period" aria-label="Reporting period"><option value="">Full year 2024</option></select><svg class="icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></label>
+<button id="export" data-icon="download">Export CSV</button></div></div>
+<div id="stats" class="grid" aria-live="polite"></div>
+<section id="map">
+<div class="row"><h2>Daily demand heatmap</h2><div class="legend" id="legend"></div></div>
+<div class="scroll" id="calendarScroll"><div id="calendar"><div id="months"></div><div id="heat"></div></div></div>
+</section>
+<div class="lower" id="forecast" style="scroll-margin-top:110px">
+<section><div class="row"><h2>Actual vs. predicted demand</h2><div class="key"><span><i></i>Actual</span><span><i></i>Predicted</span><span><b class="dot"></b>Anomaly</span></div></div>
+<p>Daily energy (GWh)</p><div id="plot" tabindex="0" role="group" aria-label="Daily energy. Use arrow keys to browse days and Enter for details."></div></section>
+<section id="comparison"><h2>Model comparison</h2><p>Mean absolute error (GWh/day)</p><div id="bars"></div><div id="next" class="row"></div></section>
+</div>
+<section id="anomalies"><h2 id="flagTitle"></h2><p>Days with forecast errors above ±CUTOFF_VALUE GWh. Select a date to investigate.</p><div class="scroll" id="flags"></div></section>
+<footer class="row"><span>Source · IESO Ontario Demand</span><span>Historical backtest · 2024</span></footer>
+</main>
+<div id="tip" hidden></div>
+<dialog id="detail" aria-labelledby="title"><div class="row"><h2 id="title"></h2><button aria-label="Close" data-icon="close" id="close"></button></div><div id="body"></div></dialog>
 <script>
-const data=REPORT_DATA, next=data.pop(), el=id=>document.getElementById(id), period=el('period');
-const fmt=(v,n=1)=>v.toLocaleString('en-CA',{maximumFractionDigits:n,minimumFractionDigits:n}), date=s=>new Date(s+'T12:00:00').toLocaleDateString('en-CA',{month:'short',day:'numeric'});
-for(let i=1;i<=12;i++)period.add(new Option(new Date(2024,i-1,1).toLocaleString('en',{month:'long'}),'2024-'+String(i).padStart(2,'0')));
-const selected=()=>data.filter(d=>d.day.startsWith(period.value));
-function draw(){
- const rows=selected(), sum=f=>rows.reduce((a,d)=>a+f(d),0), total=sum(d=>d.gwh),peak=rows.reduce((a,b)=>a.peak_mw>b.peak_mw?a:b), flags=rows.filter(d=>d.flag).sort((a,b)=>Math.abs(b.residual)-Math.abs(a.residual));
- const card=(a,b,c)=>'<article>'+a+'<strong>'+b+'</strong><small>'+c+'</small></article>';
- el('cards').innerHTML=card('Total energy',fmt(total/1000,3)+' TWh',rows.length+' days')+card('Daily average',fmt(total/rows.length,1)+' GWh','Province-wide')+card('Peak demand',fmt(peak.peak_mw,0)+' MW',date(peak.day)+' · hour ending '+peak.peak_hour)+card('Forecast MAE',fmt(sum(d=>Math.abs(d.residual))/rows.length,2)+' GWh','Average daily error');
- const root=el('chart'),w=root.clientWidth,h=235,x=i=>36+(w-50)*i/(rows.length-1),max=Math.ceil(Math.max(...rows.map(d=>Math.max(d.gwh,d.forecast)))/80)*80,y=v=>h-25-v*(h-40)/max;
- let svg='<svg role="img" aria-label="Daily consumption and forecasts" height="'+h+'" style="font-size:11px;fill:#52686e">';
- for(let j=0;j<=4;j++){let v=max*j/4;svg+='<path stroke="#dce4df" d="M36 '+y(v)+'H'+(w-14)+'"/><text x="0" y="'+(y(v)+4)+'">'+v+'</text>'}
- rows.forEach((d,i)=>{if(period.value?i%(w<490?7:5)==0&&i<rows.length-2:d.day.endsWith('-01')&&((+d.day.slice(5,7)-1)%(w<490?3:1)==0))svg+='<text x="'+x(i)+'" y="233">'+(period.value?date(d.day):new Date(d.day+'T12:00:00').toLocaleString('en',{month:'short'}))+'</text>'});
- const line=k=>rows.map((d,i)=>(i?'L':'M')+x(i)+' '+y(d[k])).join('');
- svg+='<path fill="#e4f3ed" d="'+line('gwh')+'L'+x(rows.length-1)+' 210H36Z"/><path fill="none" stroke="#08776d" stroke-width="2" d="'+line('gwh')+'"/><path stroke-dasharray="5 4" stroke="#6656b8" stroke-width="1.7" fill="none" d="'+line('forecast')+'"/>';
- rows.forEach((d,i)=>{if(d.flag)svg+='<circle cx="'+x(i)+'" cy="'+y(d.gwh)+'" r="4" fill="#db6c32" stroke="white"/>'});
- root.innerHTML=svg+'</svg><div hidden id="tip"></div>';
- root.onpointermove=e=>{let i=Math.min(rows.length-1,Math.max(0,Math.round((e.clientX-root.getBoundingClientRect().left-36)/(w-50)*(rows.length-1)))),d=rows[i],tip=el('tip');tip.hidden=false;tip.style.left=Math.min(x(i),w-168)+'px';tip.innerHTML=date(d.day)+'<br>Actual '+fmt(d.gwh)+' GWh<br>Forecast '+fmt(d.forecast)+' GWh'};
- root.onpointerleave=()=>el('tip').hidden=true;
- el('peak').textContent='Highest daily use: '+fmt(Math.max(...rows.map(d=>d.gwh)))+' GWh';
- const errors=['forecast','baseline'].map(k=>sum(d=>Math.abs(d.gwh-d[k]))/rows.length);
- el('bars').innerHTML=errors.map((v,i)=>'<div class="row">'+(i?'Previous week':'Ridge regression')+'<b>'+fmt(v,2)+'</b></div><div class="bar"><div style="background:'+(i?'#9d9bc3':'#08776d')+';width:'+v/Math.max(...errors)*100+'%"></div></div>').join('');
- el('next').innerHTML='<small>Historical prediction · Jan 1, 2025</small><h2>'+fmt(next.forecast)+' GWh</h2>';
- el('flags').textContent='Large errors ('+flags.length+')';
- el('list').innerHTML=flags.length?'<p>Largest deviations from forecast, in GWh</p><div style="max-height:195px;overflow:auto"><table><tr><th>Date</th><th>Actual</th><th>Forecast</th><th>Gap</th></tr>'+flags.map(d=>'<tr><td>'+date(d.day)+'</td><td>'+fmt(d.gwh)+'</td><td>'+fmt(d.forecast)+'</td><td>'+(d.residual>0?'+':'')+fmt(d.residual)+'</td></tr>').join('')+'</table></div>':'<p>No deviations exceeded the threshold this month.</p>';
+'use strict';
+const data=REPORT_DATA, next=data.pop(), $=id=>document.getElementById(id);
+const paths={
+ info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.5',
+ pin:'M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4m10-4v4M3 10h18',
+ download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+ bolt:'M14 2 4 14h7l-1 8 10-13h-7z',
+ peak:'M2 17 9 10l4 4 9-10m-7 0h7v7',
+ target:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M18 12a6 6 0 1 1-12 0 6 6 0 1 1 12 0M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+ alert:'M10 4q2-3 4 0l8 14q1 3-2 3H4q-3 0-2-3zM12 9v5m0 3v.1',
+ close:'M6 6l12 12M6 18 18 6'
+};
+const icon=k=>`<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="${paths[k]}"/></svg>`;
+document.querySelectorAll('[data-icon]').forEach(e=>e.insertAdjacentHTML('afterbegin',icon(e.dataset.icon)));
+const period=$('period'), tip=$('tip'), plot=$('plot');
+const date=d=>new Date(d.day+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const fmt=(v,n=1)=>v.toLocaleString('en-US',{minimumFractionDigits:n,maximumFractionDigits:n});
+const signed=v=>(v>0?'+':'')+fmt(v,3);
+const month=d=>d.day.slice(5,7);
+const total=a=>a.reduce((s,v)=>s+v,0);
+const error=(d,k='forecast')=>Math.abs(d.gwh-d[k]);
+const metric=(label,value)=>`<div class="row metric"><span>${label}</span><b>${value}</b></div>`;
+const colors=['#e2efff','#c3dfff','#94c7ff','#60a7fa','#3885f5','#2064e7','#1649bb','#103380'];
+const demand=data.map(d=>d.gwh),min=Math.min(...demand),max=Math.max(...demand);
+$('legend').innerHTML=`<span>${fmt(min,0)}</span>${colors.map(c=>`<i style="background:${c}"></i>`).join('')}<span>${fmt(max,0)} GWh</span>`;
+const months=Array.from({length:12},(_,i)=>new Date(2024,i,1).toLocaleString('en',{month:'long'}));
+months.forEach((m,i)=>{
+ period.add(new Option(m+' 2024',String(i+1).padStart(2,'0')));
+ const col=2+Math.floor(data.findIndex(d=>+month(d)===i+1)/7);
+ $('months').insertAdjacentHTML('beforeend',`<span style="grid-column:${col}">${m.slice(0,3)}</span>`);
+});
+let rows=data, cursor=0;
+function modal(title,html){
+ hide(); $('title').textContent=title; $('body').innerHTML=html; $('detail').showModal();
 }
-period.onchange=window.onresize=draw;draw();
-el('export').onclick=()=>{let rows=selected(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([[Object.keys(rows[0]),...rows.map(Object.values)].join('\n')],{type:'text/csv'}));a.download='PrairieLoad-'+(period.value||2024)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
-</script></html>
+$('close').onclick=()=>$('detail').close();
+$('about').onclick=()=>modal('Methodology',`
+<p>Daily energy sums 24 hourly Ontario Demand readings from IESO and converts MWh to GWh. Peak demand is the highest hourly reading in MW.</p>
+<p>Ridge regression trained on 716 days in 2022–23 uses weekday, seasonality, recent demand and a seven-day average. The baseline repeats demand from one week earlier. Each 2024 prediction assumes the previous day is complete.</p>
+<p>Mean absolute error averages the size of the daily misses. Anomalies exceed three training residual standard deviations (CUTOFF_VALUE GWh). They do not establish a grid fault. Weather and holidays are outside the model.</p>
+<p>The January 1, 2025 prediction is historical and excluded from all metrics and exports.</p>`);
+function investigate(d){
+ const other=error(d,'baseline'),diff=other-error(d);
+ modal(date(d)+', 2024'+(d.flag?' · Anomaly':''),[
+ ['Actual demand',fmt(d.gwh,3)+' GWh'],['Ridge prediction',fmt(d.forecast,3)+' GWh'],
+ ['Actual − predicted',signed(d.residual)+' GWh'],['Previous week',fmt(d.baseline,3)+' GWh'],
+ ['Peak demand',fmt(d.peak_mw,0)+' MW · Hour '+d.peak_hour]
+ ].map(pair=>metric(...pair)).join('')+`<p>${diff===0?'Both estimates were equally accurate.':(diff>0?'Ridge regression':'The previous week')+' was closer by '+fmt(Math.abs(diff),3)+' GWh.'} ${d.flag?'The absolute error exceeded the CUTOFF_VALUE GWh threshold by '+fmt(Math.abs(d.residual)-CUTOFF_VALUE,3)+' GWh.':''}</p>`);
+}
+function tooltip(d,x,y){
+ tip.innerHTML=`<b>${date(d)}, 2024${d.flag?' · Anomaly':''}</b><br>Actual &nbsp; ${fmt(d.gwh)} GWh<br>Predicted &nbsp; ${fmt(d.forecast)} GWh<br>Gap &nbsp; ${signed(d.residual)} GWh`;
+ tip.hidden=false;
+ tip.style.left=Math.max(4,Math.min(x+14,innerWidth-tip.offsetWidth-8))+'px';
+ tip.style.top=(y>tip.offsetHeight+18?y-tip.offsetHeight-10:y+12)+'px';
+}
+function hide(){tip.hidden=true; $('guide')?.setAttribute('visibility','hidden')}
+window.addEventListener('scroll',hide,true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+const heat=$('heat');
+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach((v,i)=>heat.insertAdjacentHTML('beforeend',`<span style="grid-area:${i+1}/1">${v}</span>`));
+// January 1, 2024 was a Monday.
+const cells=data.map((d,i)=>{
+ const cell=document.createElement('button');
+ const level=Math.min(7,Math.floor(8*(d.gwh-min)/(max-min)));
+ cell.style.cssText=`grid-area:${i%7+1}/${2+Math.floor(i/7)};--cell:${colors[level]}`;
+ cell.setAttribute('aria-label',date(d)+', '+fmt(d.gwh)+' GWh');
+ cell.onpointermove=e=>tooltip(d,e.clientX,e.clientY);
+ cell.onpointerleave=cell.onblur=hide;
+ cell.onfocus=()=>{const r=cell.getBoundingClientRect();tooltip(d,r.left,r.top)};
+ cell.onclick=()=>investigate(d);
+ cell.onkeydown=e=>{
+  const delta={ArrowLeft:-7,ArrowRight:7,ArrowUp:-1,ArrowDown:1}[e.key];
+  if(delta){e.preventDefault();cells[i+delta]?.focus()}
+ };
+ heat.append(cell);return cell;
+});
+function spark(values,color,id){
+ const lo=Math.min(...values),hi=Math.max(...values);
+ const path=values.map((v,i)=>(i?'L':'M')+(i*100/(values.length-1))+' '+(36-32*(v-lo)/(hi-lo||1))).join('');
+ return `<svg class="spark" aria-hidden="true" viewBox="0 0 100 42" preserveAspectRatio="none"><defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${color}" stop-opacity=".2"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs><path d="${path}V42H0Z" fill="url(#${id})"/><path d="${path}" stroke="${color}" stroke-width="1.8" stroke-linejoin="round" fill="none"/></svg>`;
+}
+function draw(){
+ hide(); cursor=0;
+ rows=data.filter(d=>!period.value||month(d)===period.value);
+ $('range').textContent=date(rows[0])+' – '+date(rows.at(-1))+', 2024';
+ cells.forEach((c,i)=>{
+  const active=rows.includes(data[i]);
+  c.classList.toggle('dim',!active);c.disabled=!active;c.tabIndex=data[i]===rows[0]?0:-1;
+ });
+ $('calendarScroll').scrollLeft=cells[data.indexOf(rows[0])].offsetLeft-heat.offsetLeft-60;
+ const flags=rows.filter(d=>d.flag).sort((a,b)=>error(b)-error(a));
+ const peak=rows.reduce((a,b)=>a.peak_mw>b.peak_mw?a:b);
+ const mae=k=>total(rows.map(d=>error(d,k)))/rows.length;
+ const ridge=mae('forecast'),base=mae('baseline'),gain=100*(1-ridge/base);
+ const energy=total(rows.map(d=>d.gwh));
+ const groups=period.value?rows.map(d=>[d]):months.map((_,i)=>rows.filter(d=>+month(d)===i+1));
+ const cards=[
+ ['Total demand','bolt','#2064ed',fmt(energy/1000,2),'TWh',fmt(energy/rows.length)+' GWh/day',a=>total(a.map(d=>d.gwh))/a.length],
+ ['Peak demand','peak','#0b9e88',fmt(peak.peak_mw,0),'MW',date(peak)+' · Hour '+peak.peak_hour,a=>Math.max(...a.map(d=>d.peak_mw))],
+ ['Forecast MAE','target','#8450e7',fmt(ridge,2),'GWh','Mean absolute error',a=>total(a.map(d=>error(d)))/a.length],
+ ['Anomalies','alert','#e87523',flags.length,'days',fmt(flags.length/rows.length*100)+'% of '+rows.length+' days',a=>a.filter(d=>d.flag).length]
+ ];
+ $('stats').innerHTML=cards.map(([name,k,color,value,unit,caption,fn])=>`<article style="--accent:${color}"><div class="label"><span class="tile">${icon(k)}</span>${name}</div><div class="value">${value} <span>${value===1?'day':unit}</span></div><small>${caption}</small>${spark(groups.map(fn),color,k)}</article>`).join('');
+ $('bars').innerHTML=[ridge,base].map((v,i)=>metric(i?'Previous week':'Ridge regression',fmt(v,2))+`<div class="track"><div style="background:${i?'#a9b7ce':'var(--blue)'};width:${100*v/Math.max(ridge,base)}%"></div></div>`).join('')+`<div class="result">Ridge error is <b>${fmt(Math.abs(gain),2)}% ${gain>=0?'lower':'higher'}</b> than baseline</div>`;
+ $('next').innerHTML=`<span>Jan 1, 2025 forecast</span><b>${fmt(next.forecast)} GWh</b>`;
+ $('flagTitle').textContent='Anomalies ('+flags.length+')';
+ $('flags').innerHTML=flags.length?`<table><thead><tr><th>Date</th><th>Actual (GWh)</th><th>Predicted (GWh)</th><th>Gap (GWh)</th><th>Peak (MW)</th></tr></thead><tbody>${flags.map(d=>`<tr><td><button>${date(d)}, 2024 ↗</button></td><td>${fmt(d.gwh,3)}</td><td>${fmt(d.forecast,3)}</td><td style="color:#b74d12">${signed(d.residual)}</td><td>${fmt(d.peak_mw,0)}</td></tr>`).join('')}</tbody></table>`:'<p>No days exceeded the threshold this month.</p>';
+ $('flags').querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>investigate(flags[i]));
+ chart();
+}
+function chart(){
+ const w=plot.clientWidth,left=33,right=w-13,bottom=213;
+ const x=i=>left+(right-left)*i/(rows.length-1);
+ const values=rows.flatMap(d=>[d.gwh,d.forecast]);
+ const step=Math.ceil((Math.max(...values)-Math.min(...values))/50)*10;
+ const lo=Math.floor(Math.min(...values)/step)*step,hi=Math.ceil(Math.max(...values)/step)*step;
+ const y=v=>bottom-(bottom-10)*(v-lo)/(hi-lo);
+ let svg='<svg role="img" aria-label="Actual and predicted daily demand in GWh"><defs><linearGradient id="fill" x2="0" y2="1"><stop stop-color="#246bff" stop-opacity=".14"/><stop offset="1" stop-color="#246bff" stop-opacity=".01"/></linearGradient></defs>';
+ for(let v=lo;v<=hi;v+=step)svg+=`<text y="${y(v)+4}">${v}</text><path stroke="#e5eaf2" stroke-dasharray="4 3" d="M${left} ${y(v)}H${right}"/>`;
+ rows.forEach((d,i)=>{
+  if(period.value?i%(w<490?7:5)===0&&x(i)<w-20:d.day.endsWith('-01')&&(+month(d)-1)%(w<490?3:1)===0)
+   svg+=`<text text-anchor="middle" x="${x(i)}" y="237">${period.value?date(d):months[+month(d)-1].slice(0,3)}</text>`;
+ });
+ const line=k=>rows.map((d,i)=>(i?'L':'M')+x(i)+' '+y(d[k])).join('');
+ svg+=`<path d="${line('gwh')}V${bottom}H${left}Z" fill="url(#fill)"/><g fill="none" stroke-linejoin="round" stroke-width="${period.value?2.4:1.65}"><path d="${line('gwh')}" stroke="var(--blue)"/><path d="${line('forecast')}" stroke="var(--purple)" stroke-dasharray="5 3"/></g>`;
+ rows.forEach((d,i)=>{if(d.flag)svg+=`<circle cx="${x(i)}" cy="${y(d.gwh)}" r="4.5" fill="var(--orange)" stroke="white"/>`});
+ plot.innerHTML=svg+`<path id="guide" visibility="hidden" stroke="#52647c" d="M0 8V${bottom}"/></svg>`;
+ function show(i){
+  cursor=Math.max(0,Math.min(rows.length-1,i));
+  const rect=plot.getBoundingClientRect();
+  $('guide').setAttribute('transform','translate('+x(cursor)+' 0)');
+  $('guide').setAttribute('visibility','visible');
+  tooltip(rows[cursor],rect.left+x(cursor),rect.top+y(rows[cursor].gwh));
+ }
+ const index=e=>Math.round((e.clientX-plot.getBoundingClientRect().left-left)/(right-left)*(rows.length-1));
+ plot.onpointermove=e=>show(index(e));
+ plot.onpointerleave=plot.onblur=hide;
+ plot.onclick=e=>{show(index(e));investigate(rows[cursor])};
+ plot.onkeydown=e=>{
+  if(e.key==='Enter')investigate(rows[cursor]);
+  if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();show(cursor+(e.key==='ArrowRight'?1:-1))}
+ };
+}
+$('export').onclick=()=>{
+ const fields=Object.keys(rows[0]);
+ const csv=[fields,...rows.map(d=>fields.map(k=>d[k]))].join('\r\n');
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+ a.download='PrairieLoad-2024'+(period.value?'-'+period.value:'')+'.csv';
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+function nav(){
+ const active=scrollY+innerHeight>=document.documentElement.scrollHeight-2?'anomalies':$('forecast').getBoundingClientRect().top<140?'forecast':'overview';
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+active));
+}
+window.addEventListener('scroll',nav);
+period.onchange=draw;
+draw();nav();
+new ResizeObserver(chart).observe(plot);
+</script>
+</body>
+</html>
