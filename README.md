@@ -1,4 +1,7 @@
 # PrairieLoad Ontario
+
+**[Live demo · Explore Ontario electricity demand](https://dkshrai.github.io/PrairieLoad/)**
+
 Historical demand forecasting using IESO's Ontario Demand column, excluding the separate Market Demand series. Independent project, no affiliation with IESO or Manitoba Hydro. This is a province, not a household. No retail bill is estimated.
 
 ## Dashboard
