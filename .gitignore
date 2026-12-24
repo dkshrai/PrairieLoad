@@ -3,3 +3,5 @@ __pycache__/
 *.csv
 *.db
 PrairieLoad-Ontario.html
+template.html.bak
+_site/
