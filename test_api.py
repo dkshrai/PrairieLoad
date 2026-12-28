@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 from fastapi.testclient import TestClient
 from api import app,query
 client=TestClient(app)
@@ -16,3 +17,9 @@ class ReportTests(unittest.TestCase):
         raw=query("select sum(mw) as energy, max(mw) as peak from meter where day like '2024-%'")[0]
         self.assertAlmostEqual(sum(r['gwh'] for r in rows),raw['energy']/1000)
         self.assertEqual(max(r['peak_mw'] for r in rows),raw['peak'])
+
+    def test_missing_forecast(self):
+        with patch('api.query', return_value=[]):
+            response = client.get('/forecast')
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.json()['detail'], 'Forecast not available')
