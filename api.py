@@ -1,7 +1,7 @@
 from pathlib import Path
 import sqlite3
 from contextlib import closing
-from fastapi import FastAPI, Query
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
 
 root = Path(__file__).resolve().parent
@@ -22,4 +22,7 @@ def daily(month:int=Query(None,ge=1,le=12)):
 
 @app.get("/forecast")
 def forecast():
-    return query("SELECT day, forecast, baseline FROM daily WHERE gwh IS NULL")[0]
+    rows = query("SELECT day, forecast, baseline FROM daily WHERE gwh IS NULL ORDER BY day LIMIT 1")
+    if not rows:
+        raise HTTPException(status_code=404, detail="Forecast not available")
+    return rows[0]
